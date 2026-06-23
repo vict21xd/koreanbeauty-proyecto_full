@@ -1,0 +1,104 @@
+services:
+
+  mysql:
+    image: mysql:8
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: bd_global
+    ports:
+      - "3307:3306"
+    networks:
+      - microservices-net
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "7074:7074"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-net
+
+  cliente-service:
+    build: ./cliente-service
+    ports:
+      - "7071:7071"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-net
+
+  compra-service:
+    build: ./compra-service
+    ports:
+      - "7072:7072"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-net
+
+  producto-service:
+    build: ./producto-service
+    ports:
+      - "7073:7073"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-net
+
+  inventario-service:
+    build: ./inventario-service
+    ports:
+      - "7075:7075"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-net
+
+  pago-service:
+    build: ./pago-service
+    ports:
+      - "9095:9095"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-net
+
+  resena-service:
+    build: ./resena-service
+    ports:
+      - "7076:7076"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-net
+
+  categoria-service:
+    build: ./categoria-service
+    ports:
+      - "7070:7070"
+    depends_on:
+      - mysql
+    networks:
+      - microservices-net
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - cliente-service
+      - compra-service
+      - producto-service
+      - inventario-service
+      - pago-service
+      - resena-service
+      - categoria-service
+    networks:
+      - microservices-net
+networks:
+  microservices-net:
+    driver: bridge
